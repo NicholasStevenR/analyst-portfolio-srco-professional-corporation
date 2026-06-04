@@ -1,0 +1,21 @@
+import numpy as np, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt, os
+SEED=5061; OUT=os.path.join(os.path.dirname(__file__),"chart_p2.png")
+NAVY,TEAL,AMBER,RED,LGREY,SLATE="#1B3A5C","#00897B","#FF8F00","#C62828","#F5F5F5","#546E7A"
+rng=np.random.default_rng(SEED); months=np.arange(1,25); lbls=[f"M{m}" for m in months]
+revenue=1.2+np.cumsum(rng.normal(0.05,0.08,24)); budget=np.linspace(1.2,2.5,24)
+variance=revenue-budget; schema_changes=rng.integers(2,15,24); errors=rng.integers(0,4,24)
+fig,(ax1,ax2)=plt.subplots(2,1,figsize=(11.5,4),dpi=150)
+fig.patch.set_facecolor(LGREY);ax1.set_facecolor(LGREY);ax2.set_facecolor(LGREY)
+ax1.plot(months,revenue,color=NAVY,linewidth=1.5,label="Actual Revenue ($M)")
+ax1.plot(months,budget,color=AMBER,linewidth=1.2,linestyle="--",label="Budget ($M)")
+ax1.fill_between(months,revenue,budget,where=(revenue>=budget),alpha=0.2,color=TEAL)
+ax1.fill_between(months,revenue,budget,where=(revenue<budget),alpha=0.2,color=RED)
+ax1.set_title("Revenue vs Budget Variance -- Finance & Insurance (SRCO)",fontsize=9,color=NAVY,pad=4)
+ax1.set_ylabel("Revenue ($M)",fontsize=8);ax1.legend(fontsize=7,framealpha=0.5)
+ax1.tick_params(labelsize=7);ax1.set_xticks(months[::3]);ax1.set_xticklabels(lbls[::3],fontsize=7);ax1.set_xlim(1,24)
+w=0.4; ax2.bar(months-0.2,schema_changes,width=w,color=TEAL,alpha=0.8,label="Schema Changes")
+ax2.bar(months+0.2,errors,width=w,color=RED,alpha=0.8,label="Schema Errors")
+ax2.set_title("Monthly Database Schema Change Volume & Error Rate",fontsize=9,color=NAVY,pad=4)
+ax2.set_ylabel("Count",fontsize=8);ax2.set_xlabel("Month",fontsize=8);ax2.legend(fontsize=7,framealpha=0.5)
+ax2.tick_params(labelsize=7);ax2.set_xticks(months[::3]);ax2.set_xticklabels(lbls[::3],fontsize=7);ax2.set_xlim(0.5,24.5)
+plt.tight_layout();plt.savefig(OUT,dpi=150,bbox_inches="tight");plt.close();print("Saved",OUT)

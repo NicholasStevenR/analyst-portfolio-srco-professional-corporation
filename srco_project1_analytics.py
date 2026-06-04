@@ -1,0 +1,21 @@
+import numpy as np, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt, os
+SEED=5060; OUT=os.path.join(os.path.dirname(__file__),"chart_p1.png")
+NAVY,TEAL,AMBER,RED,LGREY,SLATE="#1B3A5C","#00897B","#FF8F00","#C62828","#F5F5F5","#546E7A"
+rng=np.random.default_rng(SEED); months=np.arange(1,25); lbls=[f"M{m}" for m in months]
+db_uptime=np.clip(99.1+rng.normal(0,0.4,24),97,99.9); target_up=np.full(24,99.5)
+query_vol=rng.integers(4500,7500,24)
+fig,(ax1,ax2)=plt.subplots(2,1,figsize=(11.5,4),dpi=150)
+fig.patch.set_facecolor(LGREY);ax1.set_facecolor(LGREY);ax2.set_facecolor(LGREY)
+ax1.plot(months,db_uptime,color=NAVY,linewidth=1.5,marker="o",markersize=3,label="DB Uptime %")
+ax1.plot(months,target_up,color=RED,linewidth=1.2,linestyle="--",label="SLA (99.5%)")
+ax1.fill_between(months,db_uptime,target_up,where=(db_uptime>=target_up),alpha=0.2,color=TEAL)
+ax1.fill_between(months,db_uptime,target_up,where=(db_uptime<target_up),alpha=0.2,color=RED)
+ax1.set_title("Database Uptime KPI vs SLA -- 24 Months (SRCO Professional Corporation)",fontsize=9,color=NAVY,pad=4)
+ax1.set_ylabel("Uptime (%)",fontsize=8);ax1.legend(fontsize=7,framealpha=0.5)
+ax1.tick_params(labelsize=7);ax1.set_xticks(months[::3]);ax1.set_xticklabels(lbls[::3],fontsize=7);ax1.set_xlim(1,24)
+ax2.bar(months,query_vol,color=TEAL,alpha=0.8,width=0.7)
+ax2.plot(months,np.full(24,7000),color=AMBER,linewidth=1.2,linestyle="--",label="Capacity Limit")
+ax2.set_title("Monthly Database Query Volume & Capacity Planning",fontsize=9,color=NAVY,pad=4)
+ax2.set_ylabel("Query Count",fontsize=8);ax2.set_xlabel("Month",fontsize=8);ax2.legend(fontsize=7,framealpha=0.5)
+ax2.tick_params(labelsize=7);ax2.set_xticks(months[::3]);ax2.set_xticklabels(lbls[::3],fontsize=7);ax2.set_xlim(0.5,24.5)
+plt.tight_layout();plt.savefig(OUT,dpi=150,bbox_inches="tight");plt.close();print("Saved",OUT)
